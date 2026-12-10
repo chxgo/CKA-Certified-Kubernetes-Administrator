@@ -1,13 +1,20 @@
 import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { posix as path } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import hljs from 'highlight.js/lib/core';
+import yaml from 'highlight.js/lib/languages/yaml';
 import MarkdownIt from 'markdown-it';
 import sanitizeHtml from 'sanitize-html';
 
 const root = new URL('../', import.meta.url);
 const dist = new URL('dist/', import.meta.url);
 const github = 'https://github.com/theplatformlab/CKA-Certified-Kubernetes-Administrator';
-const markdown = new MarkdownIt({ html: true });
+hljs.registerLanguage('yaml', yaml);
+const highlightYaml = (source) => hljs.highlight(source, { language: 'yaml' }).value;
+const markdown = new MarkdownIt({
+  html: true,
+  highlight: (source, language) => /^ya?ml$/i.test(language) ? highlightYaml(source) : '',
+});
 const read = (file) => readFile(new URL(file, root), 'utf8');
 const docs = {
   'cheat-sheet': 'cheatsheet/cka-cheatsheet.md',
@@ -49,6 +56,8 @@ function createRenderer(routes) {
       allowedTags: [...sanitizeHtml.defaults.allowedTags, 'details', 'summary', 's', 'del'],
       allowedAttributes: { a: ['href', 'title'], code: ['class'], 'h1': ['id'], 'h2': ['id'],
         'h3': ['id'], 'h4': ['id'], 'h5': ['id'], 'h6': ['id'] },
+      allowedClasses: { span: ['hljs-attr', 'hljs-string', 'hljs-number', 'hljs-literal',
+        'hljs-comment', 'hljs-meta', 'hljs-bullet', 'hljs-type', 'hljs-template-variable'] },
     });
   };
 }
@@ -153,7 +162,7 @@ export async function loadContent() {
   }));
   for (const id of skeletons) {
     const file = `skeletons/${id}`;
-    const code = markdown.utils.escapeHtml(await read(file));
+    const code = highlightYaml(await read(file));
     references.push({ id, file, title: id, html: `<pre><code class="language-yaml">${code}</code></pre>` });
   }
 

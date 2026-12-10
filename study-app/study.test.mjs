@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import sanitizeHtml from 'sanitize-html';
 import { loadContent } from './build.mjs';
 import { attemptMode, matchingLabs, readState, storageKey } from './src/state.mjs';
 
@@ -44,6 +46,18 @@ test('links to local references, keeps spoilers closed, and finds exercise-speci
   assert.ok(lab('33').html.indexOf('id="lab-requirements"') < lab('33').html.indexOf('id="setup"'));
   assert.match(lab('01').rubric, /can list, describe, and exec/i);
   assert.ok(references.some(({ id }) => id === 'service.yaml'));
+});
+
+test('highlights YAML fences and skeletons without changing the code text', async () => {
+  assert.match(lab('01').html, /<code class="language-yaml"><span class="hljs-attr">apiVersion:<\/span>/);
+  assert.match(lab('01').html, /<code class="language-bash">[^<]+/);
+
+  const { file, html } = references.find(({ id }) => id === 'validatingadmissionpolicy.yaml');
+  const source = await readFile(new URL(`../${file}`, import.meta.url), 'utf8');
+  assert.match(html, /<span class="hljs-meta">---<\/span>/);
+  assert.match(html, /&lt;= 10/);
+  assert.equal(sanitizeHtml(html, { allowedTags: [] }),
+    source.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'));
 });
 
 test('pairs every mock prompt with its solution and retains source versions and timing', () => {
