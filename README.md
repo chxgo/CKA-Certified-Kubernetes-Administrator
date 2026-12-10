@@ -4,7 +4,7 @@
 [![CKA](https://img.shields.io/badge/CKA-Certified%202026-success)]()
 [![CKA exam version](https://img.shields.io/badge/CKA%20exam-v1.37-326CE5?logo=kubernetes&logoColor=white)](https://docs.linuxfoundation.org/tc-docs/certification/faq-cka-ckad-cks)
 [![Lab version](https://img.shields.io/badge/Lab%20version-v1.35-326CE5?logo=kubernetes&logoColor=white)](https://kubernetes.io/releases/)
-[![Exercises](https://img.shields.io/badge/Exercises-32-blue)](exercises/)
+[![Exercises](https://img.shields.io/badge/Exercises-34-blue)](exercises/)
 [![Skeletons](https://img.shields.io/badge/YAML%20Skeletons-23-blue)](skeletons/)
 [![Mock Exams](https://img.shields.io/badge/Mock%20Exams-2-success)](mock-exams/)
 [![GitHub stars](https://img.shields.io/github/stars/theplatformlab/CKA-Certified-Kubernetes-Administrator?style=social)](https://github.com/theplatformlab/CKA-Certified-Kubernetes-Administrator)
@@ -31,6 +31,8 @@ If this was useful, a star helps others find it.
 
 ## Quick Start (< 4 Weeks to Exam)
 
+Prefer a browser-based companion? The [CKA Field Guide](study-app/README.md) offers a searchable lab catalog, reference guides, and timed mock exams. It saves your progress in your browser. Use the [local setup instructions](study-app/README.md#run-locally) to launch it.
+
 If you're time-pressured, here's the fast track:
 
 1. **Start a practice cluster** _(if needed)_ — if `kubectl` says connection refused or you don't have a local cluster yet: `bash scripts/init-cluster.sh`. This creates a kind-based k8s 1.35.1 cluster with one command. [Read more](#local-cluster-setup).
@@ -48,7 +50,7 @@ If you're time-pressured, here's the fast track:
 ```
 CKA-Certified-Kubernetes-Administrator/
 ├── README.md                          # This guide (you're here)
-├── exercises/                         # 32 hands-on labs
+├── exercises/                         # 34 hands-on labs
 │   ├── 01-pod-basics/
 │   ├── 02-multi-container-pod/
 │   ├── 03-configmap-secret/
@@ -80,7 +82,10 @@ CKA-Certified-Kubernetes-Administrator/
 │   ├── 29-troubleshoot-etcd-endpoint/
 │   ├── 30-tls-configuration-update/
 │   ├── 31-argocd-gitops-setup/
-│   └── 32-service-endpoints-troubleshooting/
+│   ├── 32-service-endpoints-troubleshooting/
+│   ├── 33-named-port-nodeport/
+│   └── 34-crd-discovery/
+├── study-app/                         # CKA Field Guide browser app
 ├── TEMPLATES.md                       # All YAML templates in collapsible format
 ├── skeletons/                         # 23 YAML template files (see TEMPLATES.md)
 ├── mock-exams/                        # Full practice exams (15 questions, 2 hours each)

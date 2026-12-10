@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#102449">
+    <title>CKA Field Guide</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="layout">
+      <header class="sidebar">
+        <a class="brand" href="#/">
+          <svg class="brand-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M20 2 35 11v18l-15 9-15-9V11zM20 2v18m15-9-15 9L5 11m15 9v18" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="20" cy="20" r="4" fill="currentColor"/>
+          </svg>
+          <span>CKA Field Guide<small>KUBERNETES PRACTICE</small></span>
+        </a>
+        <nav aria-label="Study guide">
+          <p class="nav-label">WORKSPACE</p>
+          <a data-nav="/" href="#/"><span aria-hidden="true">◈</span> Overview</a>
+          <a data-nav="/theory" href="#/theory"><span aria-hidden="true">◇</span> CKA theory</a>
+          <a data-nav="/labs" href="#/labs"><span aria-hidden="true">▤</span> Lab library</a>
+          <a data-nav="/exams" href="#/exams"><span aria-hidden="true">◷</span> Mock exams</a>
+          <a data-nav="/reference" href="#/reference"><span aria-hidden="true">▱</span> Reference</a>
+        </nav>
+        <div class="sidebar-foot"><span class="status-dot"></span><span>Practice baseline<strong id="baseline"></strong></span></div>
+      </header>
+      <main id="main" tabindex="-1"></main>
+    </div>
+    <p id="announcement" class="sr-only" aria-live="polite"></p>
+    <noscript>This guide needs JavaScript to display the repository content.</noscript>
+  </body>
+</html>

@@ -43,13 +43,15 @@ I ordered these roughly by difficulty. If you're short on time, prioritize 09 (k
 | 33 | [Named Ports and NodePort](33-named-port-nodeport/) | Services & Networking | Medium | 15 min |
 | 34 | [CRD Discovery and kubectl explain](34-crd-discovery/) | Cluster Architecture | Medium | 15 min |
 
+Domains are listed in the order of the [CKA Syllabus Breakdown](../README.md#cka-syllabus-breakdown-v137).
+
 | Domain | Weight | Exercises |
 |---|---|---|
+| Storage | 10% | 12, 25 |
 | Troubleshooting | 30% | 11, 17, 29 |
+| Workloads & Scheduling | 15% | 01, 02, 03, 06, 07, 10, 16, 20, 21, 22, 23, 24 |
 | Cluster Architecture | 25% | 04, 08, 09, 13, 14, 27, 34 |
 | Services & Networking | 20% | 05, 15, 19, 28, 32, 33 |
-| Workloads & Scheduling | 15% | 01, 02, 03, 06, 07, 10, 16, 20, 21, 22, 23, 24 |
-| Storage | 10% | 12, 25 |
 
 ## Lab Status
 

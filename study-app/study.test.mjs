@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { loadContent } from './build.mjs';
+import { attemptMode, matchingLabs, readState, storageKey } from './src/state.mjs';
+
+const { labs, exams, domains, lessons, references } = await loadContent();
+const lab = (id) => labs.find((item) => item.id === id);
+
+test('discovers the current exercise catalog and distinguishes lab environments', () => {
+  for (const id of ['01', '11', '33', '34']) assert.ok(lab(id));
+  assert.equal(new Set(labs.map(({ id }) => id)).size, labs.length);
+  assert.equal(lab('11').environment, 'kubeadm');
+  assert.equal(lab('33').environment, 'local');
+  assert.equal(lab('33').fields['Test record'], 'Not tested');
+  assert.equal(lab('31').supplemental, true);
+  assert.equal(domains.reduce((sum, domain) => sum + domain.weight, 0), 100);
+});
+
+test('loads the syllabus lessons in domain order with working practice and reference links', () => {
+  assert.deepEqual(lessons.map(({ id, domain, weight }) => [id, domain, weight]), [
+    ['1', 'Storage', 10],
+    ['2', 'Troubleshooting', 30],
+    ['3', 'Workloads & Scheduling', 15],
+    ['4', 'Cluster Architecture', 25],
+    ['5', 'Services & Networking', 20],
+  ]);
+  for (const lesson of lessons) {
+    assert.ok(labs.some(({ domain }) => domain === lesson.domain));
+    assert.match(lesson.html, /<h2 id="/);
+    assert.match(lesson.html, /<pre><code/);
+  }
+  assert.match(lessons[0].html, /href="#\/lab\/12"/);
+  assert.match(lessons[0].html, /href="#\/reference\/pvc\.yaml"/);
+  assert.match(lessons[1].html, /href="https:\/\/[^"]+\/README\.md#troubleshooting-decision-flowchart"/);
+  assert.match(lessons[4].html, /Gateway API/);
+  assert.doesNotMatch(lessons[4].html, /CKA Domain Weight Distribution/);
+});
+
+test('links to local references, keeps spoilers closed, and finds exercise-specific rubrics', () => {
+  assert.match(lab('33').html, /href="#\/reference\/service\.yaml"/);
+  assert.match(lab('33').html, /href="#\/lab\/19"/);
+  assert.match(lab('33').html, /<details>\s*<summary>/);
+  assert.doesNotMatch(lab('33').html, /<details[^>]*\sopen/);
+  assert.ok(lab('33').html.indexOf('id="lab-requirements"') < lab('33').html.indexOf('id="setup"'));
+  assert.match(lab('01').rubric, /can list, describe, and exec/i);
+  assert.ok(references.some(({ id }) => id === 'service.yaml'));
+});
+
+test('pairs every mock prompt with its solution and retains source versions and timing', () => {
+  assert.ok(exams.length >= 2);
+  for (const exam of exams) {
+    assert.ok(exam.minutes > 0);
+    assert.match(exam.title, /Kubernetes \d+\.\d+/);
+    assert.equal(new Set(exam.questions.map(({ number }) => number)).size, exam.questions.length);
+    assert.ok(exam.questions.every(({ html, answer }) => html && answer));
+    assert.ok(exam.scoring);
+  }
+});
+
+test('combined catalog filters respect unknown metadata and saved review status', () => {
+  const filters = { search: 'NodePort', domain: 'Services & Networking', time: '20', environment: 'local', status: 'revisit' };
+  assert.deepEqual(matchingLabs(labs, filters, { '33': 'revisit' }).map(({ id }) => id), ['33']);
+  assert.deepEqual(matchingLabs(labs, filters, {}), []);
+  const unknown = { search: '', time: 'unknown' };
+  assert.deepEqual(matchingLabs([{ title: 'Future lab' }, { minutes: 15 }], unknown, {}), [{ title: 'Future lab' }]);
+});
+
+test('saved attempts resume until the deadline and corrupted storage falls back to defaults', () => {
+  const saved = { progress: { '33': 'complete' }, lastLab: '33', attempts: { '01': { deadline: 1000, flags: ['2'] } } };
+  const restored = readState({ getItem: (key) => key === storageKey ? JSON.stringify(saved) : null });
+  assert.deepEqual(restored, saved);
+  assert.equal(attemptMode(restored.attempts['01'], 999), 'active');
+  assert.equal(attemptMode(restored.attempts['01'], 1000), 'review');
+  assert.equal(attemptMode({ ...restored.attempts['01'], finished: true }, 999), 'review');
+  assert.equal(attemptMode(undefined), 'ready');
+  assert.deepEqual(readState({ getItem: () => '{' }), readState());
+});

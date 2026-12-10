@@ -1,0 +1,20 @@
+# Repository instructions
+
+## Editing labs
+
+- Choose the next lab number from the numbered directories and update `exercises/README.md` and the root README’s exercise badge and tree.
+- Test lab commands on Kubernetes v1.35; `scripts/init-cluster.sh` defaults to v1.35.1. The exam version listed in the README is a separate target.
+- Write original CKA scenarios and label supplemental implementation practice in the exercise index. Follow `CONTRIBUTING.md` for voice and the `k`, `$do`, and `$now` shortcuts.
+
+## Editing the study app
+
+- Edit the source in `study-app/src/` and the original repository Markdown or YAML. The build discovers numbered labs and uses `exercises/README.md` for catalog labels. Keep generated `study-app/dist/` out of commits.
+- Keep the Kubernetes blue palette in `study-app/src/styles.css`. Reuse its color variables for the hero illustration, keep the `theme-color` in `study-app/src/index.html` aligned with the sidebar, and check text and keyboard-focus contrast on light and dark surfaces.
+- Use Node.js 22 or later. In `study-app/`, run `npm ci` when installing dependencies and run `npm run build` and `npm test` before pushing app changes or changes to the content it reads.
+
+## Verification
+
+- Run `bash scripts/validate-local.sh` before pushing. It requires Python 3 with PyYAML and parses standalone `*.yaml` under `skeletons/` and `exercises/`, skipping Markdown code blocks. Local `yamllint` failures are advisory; CI enforces lint on `skeletons/` and does not run `kubectl`.
+- For one changed lab, follow `EXERCISE-TESTING.md`: run setup, confirm the Verify commands distinguish the initial state from the requested result, then check cleanup removes only exercise-owned resources. Under `## Lab Requirements`, list cluster, components, and access. Keep `Test record: Not tested` until an actual run; then record the date, Kubernetes version, cluster type, and result.
+- For a single-node test, choose an unused name, e.g. `CLUSTER_NAME=cka-check-01 bash scripts/init-cluster.sh`. The script switches kubectl context; confirm `kubectl config current-context` shows `kind-cka-check-01` for that example. Use disposable kubeadm VMs for node failures, control-plane changes, or multi-node networking.
+- `scripts/validate-exercise-structure.sh` uses a single-document YAML loader and can reject valid multi-document skeletons. Check their syntax with `bash scripts/validate-local.sh` before changing them.
