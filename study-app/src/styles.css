@@ -195,11 +195,17 @@ input, select { display: block; width: 100%; padding: .55rem .45rem; margin-top:
 .prose :not(pre) > code { padding: .12rem .25rem; background: var(--accent-soft); border-radius: .22rem; }
 .code-block { position: relative; margin-bottom: 1rem; }
 .prose pre { margin: 0; overflow: auto; padding: 2.5rem .85rem .75rem; border-radius: .65rem; color: var(--on-navy); background: var(--navy); }
-.prose pre .hljs-attr, .prose pre .hljs-bullet { color: var(--accent-border); }
-.prose pre .hljs-string { color: #a4e6c0; }
-.prose pre :is(.hljs-number, .hljs-literal) { color: #ffd28a; }
-.prose pre .hljs-comment { color: #aabbd6; }
-.prose pre :is(.hljs-meta, .hljs-type, .hljs-template-variable) { color: #ddc3ff; }
+/* Monokai, with brighter pink and comments for text contrast. */
+.prose pre:has(> code:is([class~="language-yaml" i], [class~="language-yml" i])) {
+  color: #f8f8f2;
+  background: #272822;
+}
+.prose pre :is(.hljs-attr, .hljs-bullet) { color: #ff4680; }
+.prose pre .hljs-string { color: #e6db74; }
+.prose pre :is(.hljs-number, .hljs-literal) { color: #ae81ff; }
+.prose pre .hljs-comment { color: #9b9785; }
+.prose pre .hljs-meta { color: #66d9ef; }
+.prose pre :is(.hljs-type, .hljs-template-variable) { color: #a6e22e; }
 .copy-button { position: absolute; right: .5rem; top: .42rem; background: var(--navy-raised); color: var(--white); border: 1px solid var(--accent-border); border-radius: .35rem; padding: .15rem .45rem; font-size: .73rem; font-weight: 650; }
 .copy-button:hover { background: var(--accent-dark); }
 
