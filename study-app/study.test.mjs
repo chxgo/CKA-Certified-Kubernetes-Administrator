@@ -5,7 +5,7 @@ import sanitizeHtml from 'sanitize-html';
 import { loadContent } from './build.mjs';
 import { attemptMode, matchingLabs, readState, storageKey } from './src/state.mjs';
 
-const { labs, exams, domains, lessons, references } = await loadContent();
+const { labs, exams, domains, lessons, references, labSetup, examDetails } = await loadContent();
 const lab = (id) => labs.find((item) => item.id === id);
 
 test('discovers the current exercise catalog and distinguishes lab environments', () => {
@@ -36,6 +36,28 @@ test('loads the syllabus lessons in domain order with working practice and refer
   assert.match(lessons[1].html, /href="https:\/\/[^"]+\/README\.md#troubleshooting-decision-flowchart"/);
   assert.match(lessons[4].html, /Gateway API/);
   assert.doesNotMatch(lessons[4].html, /CKA Domain Weight Distribution/);
+});
+
+test('imports the lab setup and only the requested exam details from the README', () => {
+  assert.equal(labSetup.file, 'README.md#local-cluster-setup');
+  assert.match(labSetup.html, /bash scripts\/init-cluster\.sh/);
+  assert.match(labSetup.html, /kubectl config current-context/);
+  assert.match(labSetup.html, /minikube start/);
+  assert.match(labSetup.html, /href="#\/lab\/01"/);
+  assert.doesNotMatch(labSetup.html, /CKA Exam Details/);
+
+  assert.deepEqual([...examDetails.html.matchAll(/<h2 id="[^"]+">([^<]+)<\/h2>/g)].map((match) => match[1]), [
+    'CKA Exam Details — Cost, Duration, Passing Score, Format (October 2026)',
+    'How Much Does the CKA Exam Cost?',
+    'CKA vs CKAD vs CKS — Which One Should You Take?',
+    'CKA vs CKAD vs CKS Scope Architecture Diagram',
+  ]);
+  assert.equal([...examDetails.html.matchAll(/<table>/g)].length, 2);
+  assert.doesNotMatch(examDetails.html, /language-mermaid/);
+  const svg = Buffer.from(examDetails.diagram.split(',')[1], 'base64').toString();
+  assert.match(svg, /^<svg /);
+  assert.match(svg, /CKS — Security/);
+  assert.match(svg, /required for/);
 });
 
 test('links to local references, keeps spoilers closed, and finds exercise-specific rubrics', () => {

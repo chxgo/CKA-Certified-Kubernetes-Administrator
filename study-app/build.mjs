@@ -1,6 +1,7 @@
 import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { posix as path } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { renderMermaid } from 'beautiful-mermaid';
 import hljs from 'highlight.js/lib/core';
 import yaml from 'highlight.js/lib/languages/yaml';
 import MarkdownIt from 'markdown-it';
@@ -16,6 +17,14 @@ const markdown = new MarkdownIt({
   highlight: (source, language) => /^ya?ml$/i.test(language) ? highlightYaml(source) : '',
 });
 const read = (file) => readFile(new URL(file, root), 'utf8');
+const guideFile = 'README.md';
+const labSetupHeading = 'Local Cluster Setup';
+const examHeadings = [
+  'CKA Exam Details — Cost, Duration, Passing Score, Format',
+  'How Much Does the CKA Exam Cost?',
+  'CKA vs CKAD vs CKS — Which One Should You Take?',
+  'CKA vs CKAD vs CKS Scope Architecture Diagram',
+];
 const docs = {
   'cheat-sheet': 'cheatsheet/cka-cheatsheet.md',
   troubleshooting: 'troubleshooting/README.md',
@@ -44,12 +53,13 @@ function createRenderer(routes) {
         const href = child.attrGet('href');
         if (!href || /^[\w+.-]+:|^\/\//.test(href)) continue;
         const [target, anchor] = href.split('#');
-        // A syllabus lesson is an excerpt of the README, so README fragments link back to the source.
+        // README fragments outside the imported excerpts link back to the source.
         if (!target && file !== 'README.md') continue;
         const resolved = target ? path.normalize(path.join(path.dirname(file), target)).replace(/\/$/, '') : file;
-        const route = resolved === 'README.md' && anchor ? undefined : routes.get(resolved);
         const suffix = anchor ? `#${anchor}` : '';
-        child.attrSet('href', route ? `${route}${suffix}` : `${github}/blob/main/${resolved}${suffix}`);
+        const page = resolved === guideFile && anchor ? undefined : routes.get(resolved);
+        const route = routes.get(`${resolved}${suffix}`) ?? (page ? `${page}${suffix}` : undefined);
+        child.attrSet('href', route ?? `${github}/blob/main/${resolved}${suffix}`);
       }
     }
     return sanitizeHtml(markdown.renderer.render(tokens, markdown.options, {}), {
@@ -107,10 +117,37 @@ export async function loadContent() {
     }]));
   const domains = [...index.matchAll(/^\|\s*([^|]+?)\s*\|\s*(\d+)%\s*\|\s*[\d, ]+\|/gm)]
     .map(([, name, weight]) => ({ name, weight: Number(weight) }));
-  const syllabusFile = 'README.md';
-  const syllabus = sections(markdown.parse(await read(syllabusFile), {}))
-    .find(({ title }) => title.startsWith('CKA Syllabus Breakdown ('));
-  if (!syllabus) throw new Error(`Missing CKA Syllabus Breakdown in ${syllabusFile}`);
+  const guideSections = sections(markdown.parse(await read(guideFile), {}));
+  const guideSection = (prefix) => {
+    const section = guideSections.find(({ title }) => title === prefix || title.startsWith(`${prefix} (`));
+    if (!section) throw new Error(`Missing ${prefix} in ${guideFile}`);
+    return section;
+  };
+  const guideSource = (title) => `${guideFile}#${slug(title)}`;
+  const setup = guideSection(labSetupHeading);
+  const examSections = examHeadings.map(guideSection);
+  routes.set(guideSource(setup.title), '#/lab-setup');
+  for (const { title } of examSections) {
+    routes.set(guideSource(title), `#/exam-details#${slug(title)}`);
+  }
+  const setupBody = setup.body.at(-1)?.type === 'hr' ? setup.body.slice(0, -1) : setup.body;
+  const labSetup = {
+    file: guideSource(setup.title),
+    html: render(setupBody, guideFile),
+  };
+  const scope = examSections.at(-1);
+  const diagram = scope.body.find((token) => token.type === 'fence' && token.info === 'mermaid');
+  if (!diagram) throw new Error(`Missing Mermaid diagram in ${guideSource(scope.title)}`);
+  const svg = await renderMermaid(diagram.content, {
+    bg: '#fff', fg: '#17253e', accent: '#1749ae', font: 'system-ui',
+  });
+  const examDetails = {
+    file: guideSource(examSections[0].title),
+    html: render(examSections.flatMap(({ tokens }) => tokens.filter((token) => token !== diagram && token.type !== 'hr')), guideFile),
+    diagram: `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`,
+  };
+
+  const syllabus = guideSection('CKA Syllabus Breakdown');
   const lessons = sections(syllabus.body, 'h3').map(({ title, body }) => {
     const match = title.match(/^Domain (\d+) — (.+) \((\d+)%\)$/);
     if (!match) throw new Error(`Invalid syllabus domain heading: ${title}`);
@@ -123,8 +160,8 @@ export async function loadContent() {
         token.tag = `h${Number(token.tag[1]) - 2}`;
       }
     }
-    return { id, name, weight: Number(weight), domain: domain.name, file: `${syllabusFile}#${slug(title)}`,
-      html: render(body, syllabusFile) };
+    return { id, name, weight: Number(weight), domain: domain.name, file: guideSource(title),
+      html: render(body, guideFile) };
   });
   const gradingTokens = markdown.parse(await read(docs.grading), {});
   const rubrics = sections(gradingTokens).find((section) => section.title === 'Exercise-by-Exercise Rubric');
@@ -190,13 +227,13 @@ export async function loadContent() {
   }));
   const bootstrap = await read('scripts/init-cluster.sh');
   const labVersion = bootstrap.match(/KUBE_VERSION:-([^}]+)/)?.[1] ?? 'Version unknown';
-  return { labs, domains, lessons, references, exams, labVersion, github };
+  return { labs, domains, lessons, references, exams, labSetup, examDetails, labVersion, github };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const content = await loadContent();
   await mkdir(dist, { recursive: true });
-  for (const file of ['index.html', 'app.mjs', 'styles.css', 'state.mjs']) {
+  for (const file of ['index.html', 'app.mjs', 'styles.css', 'state.mjs', 'favicon.svg']) {
     await copyFile(new URL(`src/${file}`, import.meta.url), new URL(file, dist));
   }
   await writeFile(new URL('content.mjs', dist), `export default ${JSON.stringify(content)};\n`);

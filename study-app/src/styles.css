@@ -47,6 +47,7 @@ h3 { font-size: 1.13rem; letter-spacing: -.022em; margin-bottom: .7rem; }
   display: flex;
   flex-direction: column;
   padding: 2.15rem 1.15rem 1.5rem;
+  overflow-y: auto;
 }
 .brand { display: flex; align-items: center; gap: .68rem; padding: 0 .3rem; color: inherit; text-decoration: none; font-weight: 750; }
 .brand-icon { width: 36px; height: 36px; color: var(--accent-border); flex: none; }
@@ -188,6 +189,10 @@ input, select { display: block; width: 100%; padding: .55rem .45rem; margin-top:
 .prose table { border-collapse: collapse; min-width: 55%; font-size: .88rem; }
 .prose th, .prose td { border: 1px solid var(--line); padding: .32rem .6rem; text-align: left; }
 .prose th { background: var(--accent-soft); }
+.guide-scroll { overflow-x: auto; }
+.guide-scroll:focus-visible { outline-offset: -3px; }
+.certification-table table { min-width: 36rem; }
+.scope-diagram img { display: block; width: 100%; min-width: 50rem; }
 .prose details { border: 1px solid var(--line); background: var(--paper); border-radius: .6rem; padding: .65rem .85rem; margin: .8rem 0; }
 .prose summary { cursor: pointer; font-weight: 700; color: var(--accent-dark); }
 .prose details[open] > summary { margin-bottom: .6rem; }

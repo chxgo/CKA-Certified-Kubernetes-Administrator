@@ -1,7 +1,7 @@
 import content from './content.mjs';
 import { attemptMode, matchingLabs, readState, storageKey } from './state.mjs';
 
-const { labs, domains, lessons, references, exams, labVersion, github } = content;
+const { labs, domains, lessons, references, exams, labSetup, examDetails, labVersion, github } = content;
 const main = document.querySelector('main');
 const announcement = document.querySelector('#announcement');
 let storage;
@@ -121,6 +121,7 @@ function select(label, name, placeholder, options) {
 function catalog() {
   const domainOptions = [...new Set(labs.map((lab) => lab.domain).filter(Boolean))].sort();
   main.innerHTML = `${heading('01 / PRACTICE', 'Lab library', 'Find a lab that fits your cluster, study time, and exam focus.')}
+    <p><a class="plain-link" href="#/lab-setup">Set up a practice cluster →</a></p>
     <form id="filters" class="filters" aria-label="Filter labs">
       <label class="search">Search labs<input name="search" type="search" placeholder="Try “NodePort”" value="${escape(filters.search)}"></label>
       ${select('Domain', 'domain', 'All domains', domainOptions.map((name) => [name, name]))}
@@ -163,10 +164,37 @@ function reader(lab) {
   fillContents(body, `#/lab/${lab.id}`);
 }
 
-function fillContents(body, page) {
-  const headings = [...body.querySelectorAll(':scope > h2')];
+function fillContents(body, page, selector = ':scope > h2') {
+  const headings = [...body.querySelectorAll(selector)];
   main.querySelector('#contents').innerHTML = '<strong>On this page</strong>' + headings.map((entry) =>
     `<a href="${page}#${encodeURIComponent(entry.id)}">${escape(entry.textContent)}</a>`).join('');
+}
+
+function guidePage(page) {
+  const setup = page === '/lab-setup';
+  const entry = setup ? labSetup : examDetails;
+  const title = setup ? 'Lab setup' : 'CKA exam details';
+  const footer = setup
+    ? '<p class="actions"><a class="button primary" href="#/labs">Browse the lab library →</a></p>'
+    : `<div class="guide-scroll scope-diagram" tabindex="0" role="region" aria-label="Certification scope diagram">
+        <img src="${escape(entry.diagram)}" alt="CKA covers cluster administration, CKAD covers application development, and CKS covers security. CKA and CKAD share roughly 40% of their topics. CKA is required for CKS.">
+      </div>`;
+  main.innerHTML = `${heading(setup ? 'START HERE' : 'EXAM INFORMATION', title)}
+    <div class="reader-meta">${sourceLink(entry.file)}</div>
+    <div class="reader-layout"><article class="prose" id="guide-content">${entry.html}${footer}</article>
+      <aside class="reader-aside"><nav class="panel" id="contents" aria-label="On this page"></nav></aside></div>`;
+  const body = main.querySelector('#guide-content');
+  fillContents(body, `#${page}`, setup ? ':scope > h3' : ':scope > h2');
+  const comparison = body.querySelector('table:has(th:nth-child(4))');
+  if (comparison) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'guide-scroll certification-table';
+    wrapper.tabIndex = 0;
+    wrapper.setAttribute('role', 'region');
+    wrapper.setAttribute('aria-label', 'Certification comparison table');
+    comparison.before(wrapper);
+    wrapper.append(comparison);
+  }
 }
 
 function reference(id) {
@@ -296,6 +324,7 @@ function route({ keepScroll = false } = {}) {
     else link.removeAttribute('aria-current');
   }
   if (page === '/') overview();
+  else if (page === '/lab-setup' || page === '/exam-details') guidePage(page);
   else if (view === 'theory') theory(id);
   else if (view === 'labs') {
     const params = new URLSearchParams(query);
