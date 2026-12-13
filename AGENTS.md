@@ -1,5 +1,10 @@
 # Repository instructions
 
+## Git remotes
+
+- Fetch upstream changes from `origin` (`theplatformlab/CKA-Certified-Kubernetes-Administrator`). Push to `fork` (`https://github.com/chxgo/CKA-Certified-Kubernetes-Administrator.git`) with `git push fork HEAD`. Do not push to `origin`.
+- If `fork` is missing, add it with `git remote add fork https://github.com/chxgo/CKA-Certified-Kubernetes-Administrator.git`. Set `git config --local remote.pushDefault fork` to make plain `git push` use the fork in this checkout.
+
 ## Editing labs
 
 - Choose the next lab number from the numbered directories and update `exercises/README.md` and the root README’s exercise badge and tree.
