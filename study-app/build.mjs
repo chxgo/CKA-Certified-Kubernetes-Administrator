@@ -27,6 +27,7 @@ const examHeadings = [
 ];
 const docs = {
   'cheat-sheet': 'cheatsheet/cka-cheatsheet.md',
+  'exam-cheat-sheet': 'cheatsheet/cka-exam-cheat-sheet.md',
   troubleshooting: 'troubleshooting/README.md',
   templates: 'TEMPLATES.md',
   strategy: 'EXAM_STRATEGY.md',
@@ -233,6 +234,7 @@ export async function loadContent() {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const content = await loadContent();
   await mkdir(dist, { recursive: true });
+  await copyFile(new URL(docs['exam-cheat-sheet'], root), new URL('cka-exam-cheat-sheet.md', dist));
   for (const file of ['index.html', 'app.mjs', 'styles.css', 'state.mjs', 'favicon.svg']) {
     await copyFile(new URL(`src/${file}`, import.meta.url), new URL(file, dist));
   }

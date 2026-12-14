@@ -202,7 +202,9 @@ function reference(id) {
   if (id && !entry) return missing();
   if (entry) {
     main.innerHTML = `<a class="back" href="#/reference">← Reference</a>${heading('03 / REFERENCE', entry.title)}
-      <div class="reader-meta">${sourceLink(entry.file)}</div><article class="prose">${entry.html}</article>`;
+      <div class="reader-meta">${id === 'exam-cheat-sheet'
+        ? '<a class="plain-link" href="cka-exam-cheat-sheet.md" download>Download Markdown</a>'
+        : sourceLink(entry.file)}</div><article class="prose">${entry.html}</article>`;
     return;
   }
   main.innerHTML = `${heading('03 / REFERENCE', 'Reference desk', 'Keep commands, troubleshooting steps, and copyable manifests close at hand.')}
