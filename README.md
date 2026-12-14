@@ -31,7 +31,7 @@ If this was useful, a star helps others find it.
 
 ## Quick Start (< 4 Weeks to Exam)
 
-Prefer a browser-based companion? The [CKA Field Guide](study-app/README.md) offers a searchable lab catalog, reference guides, and timed mock exams. It saves your progress in your browser. Use the [local setup instructions](study-app/README.md#run-locally) to launch it.
+Prefer a browser-based companion? The [CKA Field Guide](study-app/README.md) offers a searchable lab catalog, reference guides, and timed mock exams. [Set up the study app on a new machine](#set-up-the-study-app-on-a-new-machine).
 
 If you're time-pressured, here's the fast track:
 
@@ -117,6 +117,7 @@ CKA-Certified-Kubernetes-Administrator/
 ## Table of Contents
 
 ### Start Here — Practice Your Skills
+- [Set up the study app on a new machine](#set-up-the-study-app-on-a-new-machine)
 - [CKA Syllabus Breakdown (v1.37)](#cka-syllabus-breakdown-v137)
   - [Domain 1 — Storage (10%)](#domain-1--storage-10)
   - [Domain 2 — Troubleshooting (30%)](#domain-2--troubleshooting-30)
@@ -157,6 +158,49 @@ CKA-Certified-Kubernetes-Administrator/
 
 ### Final Thoughts
 - [Final Words](#final-words)
+
+---
+
+## Set up the study app on a new machine
+
+You can browse the guide and use the mock exam timer without Docker, `kubectl`, or Kubernetes. To run the hands-on commands, use a separate [practice cluster](#local-cluster-setup).
+
+**1. Check what will transfer.** A fresh clone gets the commits pushed to the fork. On the original machine, run `git status --short` to see local changes. If you want those changes on the new machine, commit them and push them to the fork's `main` branch before cloning.
+
+Lab progress, the last opened lab, and mock exam attempts stay in the original browser profile. Git doesn't copy them. On the new machine, use the same browser profile and exact URL each time to keep your new progress.
+
+**2. Install the tools on the new machine.** Install [Git](https://git-scm.com/downloads), [Node.js 22 or later with npm](https://nodejs.org/en/download), and [Python 3](https://www.python.org/downloads/). Open a terminal and check that all four commands work. On Windows, you can install the tools and run these steps inside WSL2.
+
+```sh
+git --version
+node --version
+npm --version
+python3 --version
+```
+
+**3. Clone the full repository.** Start in the folder where you want to keep the project. The build reads Markdown and YAML outside `study-app/`, so copying just that folder won't work.
+
+```sh
+git clone --origin fork --branch main https://github.com/chxgo/CKA-Certified-Kubernetes-Administrator.git
+cd CKA-Certified-Kubernetes-Administrator
+git remote add origin https://github.com/theplatformlab/CKA-Certified-Kubernetes-Administrator.git
+git config --local remote.pushDefault fork
+git remote -v
+```
+
+Check that `fork` points to `chxgo` and `origin` points to `theplatformlab`. This keeps `main` tracking `fork/main` and lets you fetch upstream changes separately.
+
+**4. Install dependencies and start the app.** From the repository root, run:
+
+```sh
+cd study-app
+npm ci
+npm run dev
+```
+
+`npm ci` installs the versions in the lockfile. `npm run dev` builds the guide and starts a local web server. Leave that terminal open.
+
+**5. Verify and restart.** Open [http://127.0.0.1:4173](http://127.0.0.1:4173) on the new machine and open a lab from the catalog. Press `Ctrl+C` in the terminal to stop the server. For later sessions or after editing study content, run `npm run dev` again from `study-app/` and refresh the page.
 
 ---
 

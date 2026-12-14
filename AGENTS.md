@@ -11,6 +11,25 @@
 - Test lab commands on Kubernetes v1.35; `scripts/init-cluster.sh` defaults to v1.35.1. The exam version listed in the README is a separate target.
 - Write original CKA scenarios and label supplemental implementation practice in the exercise index. Follow `CONTRIBUTING.md` for voice and the `k`, `$do`, and `$now` shortcuts.
 
+## Set up the study app on a new machine
+
+1. Check the source checkout with `git status --short` and `git log -1 --oneline`. Only commits pushed to the fork's `main` branch come across in the steps below. Flag any missing work before relying on the clone.
+2. On the new machine, verify Git, Node.js 22+, npm, and Python 3 with `git --version`, `node --version`, `npm --version`, and `python3 --version`. The app runs without a Kubernetes cluster.
+3. Clone the full repository for its Markdown and YAML inputs. For a fresh checkout, run:
+
+   ```sh
+   git clone --origin fork --branch main https://github.com/chxgo/CKA-Certified-Kubernetes-Administrator.git
+   cd CKA-Certified-Kubernetes-Administrator
+   git remote add origin https://github.com/theplatformlab/CKA-Certified-Kubernetes-Administrator.git
+   git config --local remote.pushDefault fork
+   git remote -v
+   git branch -vv
+   ```
+
+4. Confirm `origin` is `theplatformlab`, `fork` is `chxgo`, and `main` tracks `fork/main`. Compare the checked-out commit with the intended source commit.
+5. Run `cd study-app`, `npm ci`, then `npm run dev`. Open `http://127.0.0.1:4173` and verify a lab loads from the catalog. Stop with `Ctrl+C`; restart with `npm run dev` after source or content changes.
+6. Explain that lab progress, the last opened lab, and mock attempts are local to the browser profile and URL origin. They don't sync through Git. Keep the [README walkthrough](README.md#set-up-the-study-app-on-a-new-machine) in sync with these steps.
+
 ## Editing the study app
 
 - Edit the source in `study-app/src/` and the original repository Markdown or YAML. The build discovers numbered labs and uses `exercises/README.md` for catalog labels. Keep generated `study-app/dist/` out of commits.
