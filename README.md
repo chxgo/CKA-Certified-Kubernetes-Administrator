@@ -217,6 +217,8 @@ Both options switch the current `kubectl` context. Before running exercise comma
 
 ### Quick Start: One Command
 
+With Docker running, run this from the root of your local copy of this repository:
+
 ```bash
 bash scripts/init-cluster.sh
 ```
@@ -233,6 +235,7 @@ bash scripts/init-cluster.sh
 **Prerequisites:**
 - [Docker](https://docs.docker.com/get-docker/) — installed and running
 - `kubectl` — installed (via [official docs](https://kubernetes.io/docs/tasks/tools/) or `brew install kubectl`)
+- Bash and `curl` (`curl` is used to download kind if needed)
 - ~5 GB free disk space
 - ~2GB free RAM (kind cluster runs in that)
 
@@ -253,10 +256,10 @@ bash scripts/init-cluster.sh --help
 ```
 
 **After setup:**
-1. Run the exam-setup script to configure aliases: `bash scripts/exam-setup.sh`
-2. Verify context: `kubectl config current-context` — should show `kind-cka-practice` (or your chosen name)
-3. Verify connection: `kubectl get nodes` — the default cluster has one control-plane node
-4. Start an exercise: `cd exercises/01-pod-basics && cat README.md`
+1. Verify context: `kubectl config current-context` — should show `kind-cka-practice` (or `kind-<your-cluster-name>`)
+2. Verify connection: `kubectl get nodes` — the default cluster has one control-plane node
+3. To load aliases in your current Bash shell, source [`scripts/exam-setup.sh`](scripts/exam-setup.sh): `source scripts/exam-setup.sh`
+4. Start with [Exercise 01 — Pod Basics](exercises/01-pod-basics/).
 
 When finished, delete only the kind cluster you created, using the same name:
 
@@ -276,7 +279,7 @@ kubectl config current-context
 kubectl get nodes
 ```
 
-Install Git for Windows if you want to use this repository's Bash aliases and scripts. Run `scripts/exam-setup.sh` from Git Bash after confirming `kubectl` is available there.
+Install Git for Windows if you want to use this repository's Bash aliases and scripts. Run `source scripts/exam-setup.sh` from Git Bash after confirming `kubectl` is available there and points to the practice cluster.
 
 **Windows Pro, Enterprise, or Education:** Minikube can use Hyper-V instead of Docker. Hyper-V must be enabled, and Windows may require a reboot. See the [Hyper-V driver requirements](https://minikube.sigs.k8s.io/docs/drivers/hyperv/), then run `minikube start -p cka-practice --driver=hyperv --kubernetes-version=v1.35.1` from an elevated PowerShell terminal.
 
@@ -317,9 +320,9 @@ If you already have:
 
 Then verify the current context and cluster before starting. Avoid production or shared clusters, especially for node, networking, storage, and control-plane exercises:
 ```bash
-bash scripts/exam-setup.sh        # Configure aliases, etc.
 kubectl config current-context    # Confirm this is the intended practice cluster
 kubectl get nodes                 # Verify connection
+source scripts/exam-setup.sh      # Optional: load aliases in your current Bash shell
 cd exercises/01-pod-basics        # Start practicing
 ```
 
@@ -377,7 +380,7 @@ There's about 40% overlap between CKA and CKAD (pods, deployments, services, con
 ## CKA vs CKAD vs CKS Scope Architecture Diagram
 
 ```mermaid
-graph TB
+graph LR
     subgraph CKA["CKA — Cluster Administration"]
         style CKA fill:#326CE5,color:#fff
         A1[etcd backup/restore]
