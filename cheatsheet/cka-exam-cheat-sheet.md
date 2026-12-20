@@ -5,6 +5,9 @@
 <details>
 <summary>Table of contents</summary>
 
+- [Exam Shell & Per-Host Startup](#exam-shell--per-host-startup)
+  - [Per-host startup checklist](#per-host-startup-checklist)
+  - [Practice like the exam on my Mac](#practice-like-the-exam-on-my-mac)
 - [Exam setup and environment](#exam-setup-and-environment)
   - [First 60 seconds in the exam terminal](#first-60-seconds-in-the-exam-terminal)
   - [vim that won't wreck your YAML](#vim-that-wont-wreck-your-yaml)
@@ -55,6 +58,62 @@
 - [References](#references)
 
 </details>
+
+## Exam Shell & Per-Host Startup
+
+> **Exam environment:** The shell is Bash. The designated SSH hosts come with `kubectl` (including the `k` alias and Bash autocompletion), `yq`, `curl`, `wget`, and `man` with man pages.
+>
+> The `base` node does not have these tools. Do each task on the designated SSH host and do not reboot `base`. Use Ctrl+Alt+W instead of Ctrl+W in the exam terminal.
+>
+> Source: [Linux Foundation — Important Instructions: CKA and CKAD](https://docs.linuxfoundation.org/tc-docs/certification/tips-cka-and-ckad). Re-check this page the week before the exam; the environment gets updated.
+
+### Per-host startup checklist
+
+1. Switch to the context given in the question. Copy the exact command from the task. If you're on `base`, SSH in first and run the context command on the designated host.
+2. SSH to the designated host if the task says to and you haven't already connected.
+3. Type `k get po<TAB>` to check completion (press Tab after `po`). Only if completion doesn't work, run:
+
+   ```bash
+   source <(kubectl completion bash)
+   ```
+
+4. Set the helper variables. Re-run these exports after every SSH hop; each remote shell has its own environment.
+
+   ```bash
+   export do="--dry-run=client -o yaml"
+   export now="--force --grace-period 0"
+   ```
+
+5. Put these settings in `~/.vimrc`, or type them live in Vim with a leading `:`.
+
+   ```vim
+   set ts=2 sw=2 et
+   ```
+
+6. Use `k` in the interactive shell and full `kubectl` in scripts. `$do` and `$now` work in your shell and in scripts launched from it once exported.
+
+### Practice like the exam on my Mac
+
+Start a Bash session from zsh with the `k` alias and completion already set up:
+
+```bash
+mkdir -p ~/bin && cat > ~/bin/cka-shell <<'EOF'
+#!/usr/bin/env bash
+cat > /tmp/cka-rc <<'RC'
+source /opt/homebrew/etc/profile.d/bash_completion.sh
+source <(kubectl completion bash)
+alias k=kubectl
+complete -o default -F __start_kubectl k
+PS1='cka$ '
+RC
+exec /opt/homebrew/bin/bash --noprofile --rcfile /tmp/cka-rc
+EOF
+chmod +x ~/bin/cka-shell
+```
+
+Requires Homebrew Bash 4+ and `brew install bash-completion@2`; macOS system Bash is 3.2 and too old. Run `cka-shell` from zsh (`~/bin/cka-shell` if `~/bin` isn't on your `PATH`), then `exit` to return to zsh.
+
+**Type from memory at exam start:** both `export` lines and `set ts=2 sw=2 et` in Vim.
 
 ## Exam setup and environment
 
