@@ -235,7 +235,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const content = await loadContent();
   await mkdir(dist, { recursive: true });
   await copyFile(new URL(docs['exam-cheat-sheet'], root), new URL('cka-exam-cheat-sheet.md', dist));
-  for (const file of ['index.html', 'app.mjs', 'styles.css', 'state.mjs', 'favicon.svg']) {
+  for (const file of ['index.html', 'app.mjs', 'architecture.mjs', 'styles.css', 'state.mjs', 'favicon.svg']) {
     await copyFile(new URL(`src/${file}`, import.meta.url), new URL(file, dist));
   }
   await writeFile(new URL('content.mjs', dist), `export default ${JSON.stringify(content)};\n`);

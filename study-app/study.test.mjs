@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import sanitizeHtml from 'sanitize-html';
 import { loadContent } from './build.mjs';
+import { components, connections, diagram, edgeId, highlight, panel, selection, steps } from './src/architecture.mjs';
 import { attemptMode, matchingLabs, readState, storageKey } from './src/state.mjs';
 
 const { labs, exams, domains, lessons, references, labSetup, examDetails } = await loadContent();
@@ -91,6 +92,36 @@ test('pairs every mock prompt with its solution and retains source versions and 
     assert.ok(exam.questions.every(({ html, answer }) => html && answer));
     assert.ok(exam.scoring);
   }
+});
+
+test('keeps the architecture diagram, walkthrough, and lab links consistent', () => {
+  const ids = new Set(components.map(({ id }) => id));
+  const edges = new Set(connections.map(({ from, to }) => edgeId(from, to)));
+  assert.equal(ids.size, components.length);
+  assert.ok(connections.every(({ from, to }) => ids.has(from) && ids.has(to)));
+  for (const component of components) {
+    assert.ok(highlight({ component: component.id }).edges.size, `${component.id} has no connections`);
+    for (const id of component.labs) assert.ok(lab(id), `${component.id} links to missing lab ${id}`);
+    assert.ok(diagram().includes(`data-node="${component.id}"`));
+  }
+  for (const step of steps) {
+    assert.ok(step.nodes.every((id) => ids.has(id)));
+    for (const [from, to] of step.edges) {
+      assert.ok(edges.has(edgeId(from, to)), `${step.title} uses a missing connection`);
+      assert.ok(step.nodes.includes(from) && step.nodes.includes(to));
+    }
+  }
+});
+
+test('resolves architecture links and escapes command placeholders', () => {
+  assert.deepEqual(selection(), {});
+  assert.deepEqual(selection('etcd'), { component: 'etcd' });
+  assert.deepEqual(selection(undefined, 'step=3'), { step: 3 });
+  assert.deepEqual(selection(undefined, 'step=99'), {});
+  assert.equal(selection('unknown'), undefined);
+  assert.match(panel({ component: 'pods' }, labs), /k describe pod &lt;pod&gt;/);
+  assert.doesNotMatch(panel({ step: 1 }, labs), /data-control="back"/);
+  assert.doesNotMatch(panel({ step: steps.length }, labs), /data-control="next"/);
 });
 
 test('combined catalog filters respect unknown metadata and saved review status', () => {

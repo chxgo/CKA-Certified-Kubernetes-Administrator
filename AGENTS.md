@@ -53,7 +53,7 @@ CKA study guide: Markdown labs, YAML skeletons, mock exams, Bash helpers, and a 
 
 ## Study app
 
-- Source lives in `study-app/src/` (`index.html`, `app.mjs`, `state.mjs`, `styles.css`). `build.mjs` copies those into `study-app/dist/` and generates `dist/content.mjs` from the repo content. `dist/` is gitignored.
+- Source lives in `study-app/src/` (`index.html`, `app.mjs`, `architecture.mjs`, `state.mjs`, `styles.css`). `build.mjs` copies those into `study-app/dist/` and generates `dist/content.mjs` from the repo content. `dist/` is gitignored.
 - `npm run dev` builds once and serves `dist/` at `http://127.0.0.1:4173`. Restart it after content edits.
 - Node 22 or later is required (`engines` in `package.json`).
 - Colors come from the `:root` variables in `src/styles.css`. Keep the `theme-color` in `src/index.html` (`#102449`) aligned with the sidebar navy. Reuse the variables for the hero illustration, and check text and keyboard-focus contrast on light and dark surfaces.

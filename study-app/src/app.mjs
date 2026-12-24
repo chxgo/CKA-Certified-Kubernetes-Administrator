@@ -1,3 +1,4 @@
+import { diagram, highlight, panel, selection, steps } from './architecture.mjs';
 import content from './content.mjs';
 import { attemptMode, matchingLabs, readState, storageKey } from './state.mjs';
 
@@ -40,16 +41,92 @@ function lessonList() {
     `<a href="#/theory/${id}"><span>${id}. ${escape(name)}</span><span class="domain-weight">${weight}%</span></a>`).join('')}</div>`;
 }
 
-function theory(id) {
+const architectureLink = `<a class="arch-promo" href="#/theory/architecture">
+  <span><strong>Cluster architecture</strong><small>Explore each component and follow a Deployment through the cluster.</small></span>
+  <span aria-hidden="true">→</span></a>`;
+
+function updateArchitecture(view) {
+  const side = main.querySelector('#arch-panel');
+  const hadFocus = side.contains(document.activeElement);
+  const control = hadFocus ? document.activeElement.dataset.control : undefined;
+  side.innerHTML = panel(view, labs);
+  side.scrollTop = 0;
+  addCopyButtons(side);
+
+  const marked = highlight(view);
+  const figure = main.querySelector('.arch-figure');
+  figure.classList.toggle('has-selection', Boolean(marked));
+  for (const node of figure.querySelectorAll('[data-node]')) {
+    const id = node.dataset.node;
+    node.classList.toggle('is-active', Boolean(marked?.focus.has(id)));
+    node.classList.toggle('is-related', Boolean(marked?.related.has(id)));
+    if (view.component === id) node.setAttribute('aria-current', 'true');
+    else node.removeAttribute('aria-current');
+  }
+  for (const edge of figure.querySelectorAll('[data-edge]')) {
+    const active = Boolean(marked?.edges.has(edge.dataset.edge));
+    edge.classList.toggle('is-active', active);
+    edge.setAttribute('marker-end', `url(#arch-arrow${active ? '-active' : ''})`);
+    // Paint highlighted lines last so dimmed lines sharing a segment do not cover them.
+    if (active) edge.parentElement.append(edge);
+  }
+  for (const label of figure.querySelectorAll('[data-label]')) {
+    label.classList.toggle('is-active', Boolean(marked?.edges.has(label.dataset.label)));
+  }
+
+  if (hadFocus) {
+    (side.querySelector(`[data-control="${control}"]`) ?? side).focus({ preventScroll: true });
+  }
+}
+
+function architecture(componentId, query) {
+  const view = selection(componentId, query);
+  if (!view) return missing();
+  main.innerHTML = `<a class="back" href="#/theory">← CKA theory</a>
+    ${heading('THEORY / CLUSTER ARCHITECTURE', 'Cluster architecture', 'See what each component does and how they work together.')}
+    <p class="actions arch-actions"><a class="button primary" href="#/theory/architecture?step=1">Follow a Deployment <span aria-hidden="true">→</span></a></p>
+    <div class="arch-layout" id="architecture">
+      <div class="arch-figure">${diagram()}</div>
+      <aside class="prose arch-panel" id="arch-panel" tabindex="-1" aria-label="Details"></aside>
+    </div>`;
+  updateArchitecture(view);
+}
+
+// Moves between components or steps without rebuilding the page or jumping to the top.
+function changeArchitecture(view) {
+  updateArchitecture(view);
+  announcement.textContent = view.step
+    ? `Step ${view.step} of ${steps.length}: ${steps[view.step - 1].title}`
+    : `Showing ${main.querySelector('#arch-panel h2').textContent}`;
+  const boxes = [...main.querySelectorAll('.arch-node.is-active')].map((node) => node.getBoundingClientRect());
+  if (!boxes.length) return;
+  if (!window.matchMedia('(max-width: 900px)').matches) {
+    // A walkthrough moves all over the diagram, so bring the whole figure on screen.
+    const figure = main.querySelector('.arch-figure');
+    if (view.step && figure.getBoundingClientRect().bottom > window.innerHeight) figure.scrollIntoView();
+    return;
+  }
+  // On narrow screens the panel covers the bottom of the viewport, so keep the lit components above it.
+  const top = Math.min(...boxes.map((box) => box.top));
+  const height = Math.max(...boxes.map((box) => box.bottom)) - top;
+  const panelBox = main.querySelector('#arch-panel').getBoundingClientRect();
+  // The height the panel will cover once it sticks to the bottom, even if it has not yet.
+  const space = window.innerHeight - panelBox.height;
+  if (top < 8 || top + height > space - 8) window.scrollBy(0, top - Math.max(8, (space - height) / 2));
+}
+
+function theory(id, component, query) {
+  if (id === 'architecture') return architecture(component, query);
   const lesson = lessons.find((item) => item.id === id);
   if (id && !lesson) return missing();
   if (!lesson) {
-    main.innerHTML = `${heading('START HERE', 'CKA theory', 'Learn the five domains in syllabus order, then put each one into practice.')}${lessonList()}`;
+    main.innerHTML = `${heading('START HERE', 'CKA theory', 'Learn the five domains in syllabus order, then put each one into practice.')}${architectureLink}${lessonList()}`;
     return;
   }
   main.innerHTML = `<a class="back" href="#/theory">← CKA theory</a>
     ${heading(`THEORY / DOMAIN ${lesson.id}`, lesson.name)}
     <div class="reader-meta"><span class="domain-weight">${lesson.weight}% exam weight</span>${sourceLink(lesson.file)}</div>
+    ${lesson.domain === 'Cluster Architecture' ? architectureLink : ''}
     <div class="reader-layout"><article class="prose" id="lesson-content">${lesson.html}
       <p class="actions"><a class="button primary" href="${domainLabs(lesson.domain)}">Practice this domain →</a></p>
     </article><aside class="reader-aside"><nav class="panel" id="contents" aria-label="On this page"></nav></aside></div>`;
@@ -293,8 +370,9 @@ function locationParts() {
   return { page, query, anchor };
 }
 
-function addCopyButtons() {
-  for (const code of main.querySelectorAll('.prose pre > code')) {
+function addCopyButtons(root = main) {
+  for (const code of root.querySelectorAll('.prose pre > code')) {
+    if (code.closest('.code-block')) continue;
     const wrapper = document.createElement('div');
     wrapper.className = 'code-block';
     const pre = code.parentElement;
@@ -325,9 +403,13 @@ function route({ keepScroll = false } = {}) {
     if (link.dataset.nav === (section ? `/${section}` : '/')) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
+  if (view === 'theory' && id === 'architecture' && main.querySelector('#architecture')) {
+    const selected = selection(question, query);
+    if (selected) return changeArchitecture(selected);
+  }
   if (page === '/') overview();
   else if (page === '/lab-setup' || page === '/exam-details') guidePage(page);
-  else if (view === 'theory') theory(id);
+  else if (view === 'theory') theory(id, question, query);
   else if (view === 'labs') {
     const params = new URLSearchParams(query);
     for (const key of Object.keys(filters)) filters[key] = params.get(key) ?? '';

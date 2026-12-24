@@ -16,6 +16,7 @@ Open `http://127.0.0.1:4173`. Restart the dev command after editing source conte
 ## Content and data
 
 - Edit the original Markdown and YAML in the repository, then rebuild. The build discovers numbered lab directories and reads catalog labels from `exercises/README.md`. Lab requirements and test records come from each lab's own README.
+- The cluster architecture diagram, its component notes, and the "Follow a Deployment" steps don't come from repository Markdown. Edit them in `src/architecture.mjs`.
 - Lab progress, the last opened lab, and one attempt per mock exam are stored in this browser on this origin. They aren't synced. A new attempt replaces the previous one.
 - Mock solutions are hidden by the UI during an attempt. This is self-study: the solutions ship with the static site and are also in the public repository. The app does not auto-grade, provision mock scenarios, or verify learner commands.
 
