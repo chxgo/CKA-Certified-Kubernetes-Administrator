@@ -36,9 +36,12 @@ function heading(kicker, title, description) {
   return `<div class="page-heading"><p class="eyebrow">${kicker}</p><h1>${escape(title)}</h1>${description ? `<p>${description}</p>` : ''}</div>`;
 }
 
+// Five steps from green (10%) to red (30%).
+const heat = (weight) => Math.min(4, Math.max(0, Math.round((weight - 10) / 5)));
+
 function lessonList() {
-  return `<div class="link-list">${lessons.map(({ id, name, weight }) =>
-    `<a href="#/theory/${id}"><span>${id}. ${escape(name)}</span><span class="domain-weight">${weight}%</span></a>`).join('')}</div>`;
+  return `<p class="weight-heading">Exam weight</p><div class="link-list">${lessons.map(({ id, name, weight }) =>
+    `<a href="#/theory/${id}"><span>${id}. ${escape(name)}</span><span class="domain-weight weight-box heat-${heat(weight)}">${weight}%</span></a>`).join('')}</div>`;
 }
 
 const architectureLink = `<a class="arch-promo" href="#/theory/architecture">

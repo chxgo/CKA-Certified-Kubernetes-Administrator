@@ -160,7 +160,14 @@ progress { width: min(100%, 180px); height: .5rem; accent-color: var(--accent); 
 .domain-row:hover, .link-list > a:hover { background: var(--accent-soft); }
 .domain-row:focus-visible, .link-list > a:focus-visible { outline-offset: -3px; }
 .domain-weight, .domain-count { font: .73rem var(--mono); color: var(--muted); }
-.link-list > a { display: flex; justify-content: space-between; gap: .6rem; }
+.link-list > a { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
+.weight-heading { margin: 0 0 .3rem; padding-right: calc(1rem + 1px); text-align: right; font: .7rem var(--mono); color: var(--muted); }
+.weight-box { flex: none; min-width: 3rem; padding: .18rem .3rem; border: 1px solid; border-radius: .3rem; text-align: center; font-weight: 700; }
+.weight-box.heat-0 { color: #1c5b3a; background: #d9f2e3; border-color: #8fcfab; }
+.weight-box.heat-1 { color: #3f5610; background: #e9f4c6; border-color: #b7d16a; }
+.weight-box.heat-2 { color: #664d03; background: #fff1b8; border-color: #e3c34f; }
+.weight-box.heat-3 { color: #7c3607; background: #ffe0c2; border-color: #eea562; }
+.weight-box.heat-4 { color: #8f1d1d; background: #fddada; border-color: #ec9595; }
 
 .page-heading { margin-bottom: 1.45rem; }
 .page-heading > p:not(.eyebrow) { color: var(--muted); max-width: 65ch; }
@@ -223,7 +230,7 @@ input, select { display: block; width: 100%; padding: .55rem .45rem; margin-top:
 .question-nav a span { margin-left: .11rem; }
 .exam-pagination { margin-top: .85rem; }
 
-.arch-promo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 900px; margin-bottom: 1rem; padding: 1rem 1.2rem; border-radius: .9rem; border: 1px solid var(--navy-line); background: var(--navy); color: var(--on-navy); text-decoration: none; }
+.arch-promo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; padding: 1rem; border-radius: .9rem; border: 1px solid var(--navy-line); background: var(--navy); color: var(--on-navy); text-decoration: none; }
 .arch-promo:hover { background: var(--navy-raised); }
 .arch-promo small { display: block; color: var(--on-navy-muted); font-size: .8rem; }
 .arch-actions { margin: -.5rem 0 1rem; }
